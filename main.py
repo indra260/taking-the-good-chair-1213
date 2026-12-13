@@ -1,33 +1,42 @@
-"""One line to your boss you'd never send: per my last email.
+"""The resignation letter grows one day per circle-back.
 
-Writes the entry line to /output/entry.txt (override with ENTRY_OUTPUT
-for local testing). Deterministic: same bytes on every run.
+A tiny deterministic program: it stores the single entry line for the
+boss-line bounty and writes it, unchanged, to the output file the
+grader reads. Set ENTRY_OUTPUT to redirect it during local tests.
 """
 
 import os
 
-LINE = (
-    "Per my last email — the one you forwarded back to me at 11:47pm "
-    "asking who wrote it — I quit, and I'm taking the good chair."
+ENTRY = (
+    "Every time you say 'let's circle back,' I add a day to my "
+    "resignation letter — it's now 214 pages, and page one just "
+    "says 'per my last circle.'"
 )
 
-
-MAX_CHARS = 200  # sealed gate: /output/entry.txt is 1-200 UTF-8 chars
-
-
-def check(line: str) -> None:
-    assert 1 <= len(line) <= MAX_CHARS, len(line)
-    assert "\n" not in line and line.strip() == line
-    assert "11:47pm" in line, "the exact boss moment must stay in the line"
+LIMIT = 200  # the bounty gate allows at most 200 characters
 
 
-def main() -> None:
-    check(LINE)
-    path = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(LINE)
+def validate(text):
+    """Refuse anything outside the sealed one-line gate."""
+    if not 1 <= len(text) <= LIMIT:
+        raise ValueError(len(text))
+    if "\n" in text or text != text.strip():
+        raise ValueError("not one clean line")
+    if "214 pages" not in text:
+        raise ValueError("page count missing")
+    if not text.endswith("'per my last circle.'"):
+        raise ValueError("closing twist missing")
+
+
+def emit():
+    validate(ENTRY)
+    target = os.environ.get("ENTRY_OUTPUT", "/output/entry.txt")
+    folder = os.path.dirname(target)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(target, "w", encoding="utf-8") as handle:
+        handle.write(ENTRY)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
