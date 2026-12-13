@@ -1,31 +1,35 @@
-"""The resignation letter grows one day per circle-back.
+"""One line to the boss, delivered exactly as written.
 
-A tiny deterministic program: it stores the single entry line for the
-boss-line bounty and writes it, unchanged, to the output file the
-grader reads. Set ENTRY_OUTPUT to redirect it during local tests.
+The entry is a single fixed sentence for the boss-line bounty:
+the narrator found their own job posted at a higher salary,
+applied for it, and now needs PTO approved for the interview.
+This program stores that sentence, checks it against the gate
+(one clean line, at most 200 characters), and writes it to the
+output file the grader reads. Set ENTRY_OUTPUT to redirect the
+destination during local tests; the text itself never changes,
+so every run emits byte-identical output.
 """
 
 import os
 
 ENTRY = (
-    "Every time you say 'let's circle back,' I add a day to my "
-    "resignation letter — it's now 214 pages, and page one just "
-    "says 'per my last circle.'"
+    "I saw my own job posted for $18,000 more than you pay me, "
+    "so I applied — please approve my PTO for the interview."
 )
 
-LIMIT = 200  # the bounty gate allows at most 200 characters
+LIMIT = 200
 
 
 def validate(text):
-    """Refuse anything outside the sealed one-line gate."""
+    """Refuse anything that is not one clean line inside the gate."""
     if not 1 <= len(text) <= LIMIT:
-        raise ValueError(len(text))
+        raise ValueError("length outside the 1-200 gate: %d" % len(text))
     if "\n" in text or text != text.strip():
-        raise ValueError("not one clean line")
-    if "214 pages" not in text:
-        raise ValueError("page count missing")
-    if not text.endswith("'per my last circle.'"):
-        raise ValueError("closing twist missing")
+        raise ValueError("entry must be a single trimmed line")
+    if "$18,000" not in text:
+        raise ValueError("the exact salary gap went missing")
+    if not text.endswith("approve my PTO for the interview."):
+        raise ValueError("the closing request went missing")
 
 
 def emit():
